@@ -1,10 +1,11 @@
 import { useDispatch } from "react-redux";
-import { BarChart3, Gamepad2, Library, RefreshCw, Star } from "lucide-react";
+import { ArrowRight, RefreshCw, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProfileStatCards } from "@/features/games/ProfileStatCards";
 import { useAuth } from "@/hooks/useAuth";
 import { useLibrary } from "@/hooks/useLibrary";
-import { setCurrentView } from "@/store/slices/appSlice";
+import { formatTitleCount } from "@/lib/format";
+import { setCurrentView, setLibraryFilter, type LibraryFilter } from "@/store/slices/appSlice";
 import type { AppDispatch } from "@/store/store";
 
 export function ProfilePage() {
@@ -21,180 +22,179 @@ export function ProfilePage() {
   const topGenres = stats?.top_genres ?? [];
   const maxGenreCount = topGenres.length > 0 ? Math.max(...topGenres.map((g) => g.count), 1) : 1;
 
-  const pct = (value: number) => (total > 0 ? `${(value / total) * 100}%` : "0%");
+  const ratio = (value: number) => (total > 0 ? value / total : 0);
+
+  const handleOpenFilter = (filter: LibraryFilter) => {
+    dispatch(setLibraryFilter(filter));
+    dispatch(setCurrentView("library"));
+  };
 
   return (
-    <div className="container mx-auto px-4 py-6 sm:px-8 max-w-5xl space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-card p-6 shadow-2xs">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary/10 text-primary font-serif font-bold text-2xl border border-primary/25">
+    <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-10 py-8 sm:py-10 space-y-8">
+      <header className="pb-6 border-b border-border flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-display font-semibold text-2xl">
             {user.username.charAt(0).toUpperCase()}
           </div>
-          <div className="space-y-0.5">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
-              Player Profile
+          <div className="min-w-0 space-y-1">
+            <h1 className="hero-enter-lead font-display text-[clamp(1.5rem,2.5vw,2.25rem)] font-semibold tracking-[-0.035em] text-foreground truncate">
+              {user.username}
+            </h1>
+            <p className="hero-enter-support font-mono text-xs text-muted-foreground truncate">
+              {user.email}
             </p>
-            <h1 className="font-serif text-2xl font-bold tracking-tight">{user.username}</h1>
-            <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
         </div>
 
         <Button
           variant="outline"
-          size="sm"
-          onClick={() => dispatch(setCurrentView("library"))}
-          className="rounded-md"
+          onClick={() => handleOpenFilter("all")}
+          className="hero-enter-support self-start sm:self-end"
         >
-          <Library className="mr-2 h-4 w-4" />
-          Go to My Library
+          Open collection
+          <ArrowRight className="h-4 w-4" />
         </Button>
-      </div>
+      </header>
 
-      <div className="space-y-4">
-        <h2 className="font-serif text-xl font-bold tracking-tight flex items-center gap-2">
-          <Gamepad2 className="h-5 w-5 text-primary" />
-          Gaming Statistics
-        </h2>
+      {isError && (
+        <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center space-y-3">
+          <p className="font-display font-semibold text-sm text-destructive">
+            Could not load collection statistics
+          </p>
+          <Button type="button" variant="outline" size="sm" onClick={refetchLibrary}>
+            <RefreshCw className="h-3.5 w-3.5" />
+            Retry
+          </Button>
+        </div>
+      )}
 
-        {isError && (
-          <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-center text-destructive space-y-3">
-            <p className="font-semibold text-sm">Failed to load profile statistics.</p>
-            <Button type="button" variant="outline" size="sm" onClick={refetchLibrary}>
-              <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
-              Retry
-            </Button>
-          </div>
-        )}
+      {isLoading && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="h-40 rounded-2xl bg-muted/60 animate-pulse border border-border" />
+          <div className="h-40 rounded-2xl bg-muted/60 animate-pulse border border-border" />
+        </div>
+      )}
 
-        {isLoading && (
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-28 rounded-lg bg-muted/50 animate-pulse border" />
-            ))}
-          </div>
-        )}
-
-        {!isLoading && !isError && (
-          <>
-            <ProfileStatCards
-              total={total}
-              wantCount={wantCount}
-              playingCount={playingCount}
-              completedCount={completedCount}
-              favoritesCount={stats?.favorites_count ?? 0}
-            />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-2xs">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-serif font-bold text-base">Completion Progress</h3>
-                    <p className="font-mono tabular-nums text-xs text-muted-foreground">
-                      {stats?.rated_count ?? 0} of {total} games rated
-                    </p>
-                  </div>
-                  <span className="font-mono tabular-nums text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                    {(stats?.completion_rate ?? 0).toFixed(1)}%
-                  </span>
+      {!isLoading && !isError && (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <section className="lg:col-span-8 rounded-2xl border border-border bg-card p-6 flex flex-col justify-between gap-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <h2 className="font-display text-base font-semibold text-foreground">
+                    Completion rate
+                  </h2>
+                  <p className="font-mono tabular-nums text-xs text-muted-foreground">
+                    {completedCount} of {formatTitleCount(total)} completed
+                  </p>
                 </div>
-
-                <div
-                  className="h-2.5 w-full overflow-hidden rounded-sm bg-muted flex"
-                  aria-label="Library status distribution"
-                >
-                  <div
-                    className="h-full bg-emerald-500 transition-[width] duration-300"
-                    style={{ width: pct(completedCount) }}
-                  />
-                  <div
-                    className="h-full bg-blue-500 transition-[width] duration-300"
-                    style={{ width: pct(playingCount) }}
-                  />
-                  <div
-                    className="h-full bg-amber-500 transition-[width] duration-300"
-                    style={{ width: pct(wantCount) }}
-                  />
-                </div>
-
-                <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-xs bg-emerald-500" />
-                    <span className="font-mono tabular-nums">Completed ({completedCount})</span>
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-xs bg-blue-500" />
-                    <span className="font-mono tabular-nums">Playing ({playingCount})</span>
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-xs bg-amber-500" />
-                    <span className="font-mono tabular-nums">Want to Play ({wantCount})</span>
-                  </span>
-                </div>
+                <span className="font-mono tabular-nums text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+                  {(stats?.completion_rate ?? 0).toFixed(1)}%
+                </span>
               </div>
 
-              <div className="rounded-xl border border-border bg-card p-6 flex flex-col justify-center shadow-2xs">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <h3 className="font-serif font-bold text-base flex items-center gap-2">
-                      <Star className="h-4.5 w-4.5 text-amber-500 fill-amber-500" />
-                      Average Personal Rating
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      Calculated across{" "}
-                      <span className="font-mono tabular-nums font-semibold">
-                        {stats?.rated_count ?? 0}
-                      </span>{" "}
-                      rated titles in your library.
-                    </p>
-                  </div>
-                  <div className="flex items-baseline gap-1 bg-muted/50 border border-border rounded-lg px-4 py-2 shrink-0">
-                    <span className="font-mono tabular-nums text-3xl font-bold text-amber-600 dark:text-amber-400">
-                      {stats?.average_rating !== null && stats?.average_rating !== undefined
-                        ? stats.average_rating.toFixed(1)
-                        : "—"}
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground font-semibold">
-                      / 10
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-2xs">
-              <h3 className="font-serif font-bold text-base flex items-center gap-2">
-                <BarChart3 className="h-4.5 w-4.5 text-primary" />
-                Top Genres in Your Library
-              </h3>
-
-              {topGenres.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  Log games to your library to see your favorite genre breakdown.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {topGenres.map((item) => (
-                    <div key={item.genre} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-foreground">{item.genre}</span>
-                        <span className="font-mono tabular-nums text-muted-foreground font-medium">
-                          {item.count} {item.count === 1 ? "game" : "games"}
-                        </span>
-                      </div>
-                      <div className="h-2 w-full rounded-sm bg-muted overflow-hidden">
+              <div className="space-y-3">
+                <div className="grid grid-cols-3 gap-2" aria-label="Collection status distribution">
+                  {[
+                    { label: "Completed", count: completedCount, barClass: "bg-emerald-500" },
+                    { label: "Playing", count: playingCount, barClass: "bg-sky-500" },
+                    { label: "Want to play", count: wantCount, barClass: "bg-amber-500" },
+                  ].map((segment) => (
+                    <div key={segment.label} className="space-y-1.5">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full rounded-sm bg-primary transition-[width] duration-300"
-                          style={{ width: `${(item.count / maxGenreCount) * 100}%` }}
+                          className={`meter-fill h-full w-full rounded-full ${segment.barClass}`}
+                          style={{ transform: `scaleX(${ratio(segment.count)})` }}
                         />
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>{segment.label}</span>
+                        <span className="font-mono tabular-nums text-foreground">
+                          {segment.count}
+                        </span>
                       </div>
                     </div>
                   ))}
                 </div>
-              )}
+              </div>
+            </section>
+
+            <section className="lg:col-span-4 rounded-2xl border border-border bg-card p-6 flex flex-col justify-between gap-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-base font-semibold text-foreground">
+                  Average rating
+                </h2>
+                <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
+              </div>
+
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-mono tabular-nums text-4xl font-semibold tracking-tight text-foreground">
+                  {stats?.average_rating !== null && stats?.average_rating !== undefined
+                    ? stats.average_rating.toFixed(1)
+                    : "—"}
+                </span>
+                <span className="font-mono text-sm text-muted-foreground">/ 10</span>
+              </div>
+
+              <p className="font-mono tabular-nums text-xs text-muted-foreground">
+                Across {formatTitleCount(stats?.rated_count ?? 0, "rated title", "rated titles")}
+              </p>
+            </section>
+          </div>
+
+          <ProfileStatCards
+            total={total}
+            wantCount={wantCount}
+            playingCount={playingCount}
+            completedCount={completedCount}
+            favoritesCount={stats?.favorites_count ?? 0}
+            onSelectFilter={handleOpenFilter}
+          />
+
+          <section className="rounded-2xl border border-border bg-card p-6 space-y-5">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="font-display font-semibold text-lg tracking-tight text-foreground">
+                Top genres
+              </h2>
+              <span className="text-xs text-muted-foreground">Share of your collection</span>
             </div>
-          </>
-        )}
-      </div>
+
+            {topGenres.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Save games to your collection to see your genre breakdown.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {topGenres.map((item, idx) => {
+                  const share = total > 0 ? Math.round((item.count / total) * 100) : 0;
+                  const scale = item.count / maxGenreCount;
+                  return (
+                    <div key={item.genre} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="flex items-center gap-3 font-medium text-foreground">
+                          <span className="font-mono tabular-nums text-xs text-primary-text">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <span>{item.genre}</span>
+                        </span>
+                        <span className="font-mono tabular-nums text-xs text-muted-foreground">
+                          {formatTitleCount(item.count, "game", "games")} · {share}%
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className="meter-fill h-full w-full rounded-full bg-primary"
+                          style={{ transform: `scaleX(${scale})` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

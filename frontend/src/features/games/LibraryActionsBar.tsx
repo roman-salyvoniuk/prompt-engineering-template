@@ -51,69 +51,72 @@ export function LibraryActionsBar({
   };
 
   return (
-    <div className="space-y-2.5">
-      <div className="flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between rounded-lg border border-border bg-card p-2.5 shadow-2xs">
-        <div className="flex flex-col sm:flex-row gap-2 flex-1">
+    <div className="space-y-3">
+      <div className="flex flex-col xl:flex-row gap-2.5 items-stretch xl:items-center justify-between">
+        <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
           <div className="relative flex-1">
             <Label htmlFor="library-search" className="sr-only">
-              Search your library
+              Search your collection
             </Label>
-            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               id="library-search"
-              type="text"
-              placeholder="Filter library by title, developer, or notes..."
+              type="search"
+              enterKeyHint="search"
+              placeholder="Filter by title, developer, or notes..."
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-8.5 pr-8 h-9 text-xs rounded-md"
+              className="pl-10 pr-9 h-10 bg-card"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => onSearchChange("")}
-                aria-label="Clear library search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                aria-label="Clear collection search"
+                className="pressable absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground cursor-pointer"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             )}
           </div>
 
           <SelectField
             id="library-sort"
-            label="Sort library"
+            label="Sort collection"
             value={sortBy}
             onChange={(e) => onSortByChange(e.target.value as LibrarySortBy)}
           >
-            <option value="updated_desc">Recently Updated</option>
-            <option value="rating_desc">Highest Rated</option>
+            <option value="updated_desc">Recently updated</option>
+            <option value="rating_desc">Highest rated</option>
             <option value="title_asc">Title A–Z</option>
           </SelectField>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isExporting}
-            onClick={onExportJson}
-            className="h-9 text-xs rounded-md"
-          >
-            <Download className="h-3.5 w-3.5 mr-1.5" />
-            Export JSON
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isExporting}
-            onClick={onExportCsv}
-            className="h-9 text-xs rounded-md"
-          >
-            <Download className="h-3.5 w-3.5 mr-1.5" />
-            Export CSV
-          </Button>
+          <div className="inline-flex h-10 items-center gap-1 rounded-lg border border-input bg-card px-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isExporting}
+              onClick={onExportJson}
+              className="h-8 px-2.5 text-xs"
+            >
+              <Download className="h-3.5 w-3.5" />
+              JSON
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isExporting}
+              onClick={onExportCsv}
+              className="h-8 px-2.5 text-xs"
+            >
+              <Download className="h-3.5 w-3.5" />
+              CSV
+            </Button>
+          </div>
 
           <SelectField
             id="import-strategy"
@@ -135,29 +138,28 @@ export function LibraryActionsBar({
           />
           <Button
             type="button"
-            variant="secondary"
-            size="sm"
+            variant="outline"
             disabled={isImporting}
             onClick={() => fileInputRef.current?.click()}
-            className="h-9 text-xs rounded-md font-semibold"
+            className="h-10 px-3.5 text-sm"
           >
-            <Upload className="h-3.5 w-3.5 mr-1.5" />
-            {isImporting ? "Importing..." : "Import JSON"}
+            <Upload className="h-4 w-4" />
+            {isImporting ? "Importing..." : "Import"}
           </Button>
 
           <div
             role="group"
-            aria-label="Library view mode"
-            className="inline-flex h-9 items-center rounded-md border border-input bg-background p-0.5 ml-auto lg:ml-0"
+            aria-label="Collection view mode"
+            className="inline-flex h-10 items-center rounded-lg border border-input bg-card p-1 ml-auto xl:ml-0"
           >
             <button
               type="button"
               aria-label="Grid view"
               aria-pressed={viewMode === "grid"}
               onClick={() => onViewModeChange("grid")}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`pressable inline-flex h-8 w-8 items-center justify-center rounded-md transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 viewMode === "grid"
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -165,12 +167,12 @@ export function LibraryActionsBar({
             </button>
             <button
               type="button"
-              aria-label="Compact list view"
+              aria-label="Compact index view"
               aria-pressed={viewMode === "list"}
               onClick={() => onViewModeChange("list")}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`pressable inline-flex h-8 w-8 items-center justify-center rounded-md transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 viewMode === "list"
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -183,7 +185,7 @@ export function LibraryActionsBar({
       {feedbackMessage && (
         <div
           role="status"
-          className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+          className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300"
         >
           {feedbackMessage}
         </div>
@@ -192,7 +194,7 @@ export function LibraryActionsBar({
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2 text-xs font-medium text-destructive"
+          className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-xs font-medium text-destructive"
         >
           {errorMessage}
         </div>

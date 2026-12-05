@@ -43,7 +43,7 @@ export function ConfirmDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="flex justify-end gap-2 pt-3">
+        <div className="flex justify-end gap-2.5 pt-2">
           <Button
             type="button"
             variant="outline"

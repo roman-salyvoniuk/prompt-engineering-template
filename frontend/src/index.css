@@ -3,12 +3,15 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Lora", ui-serif, Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -18,6 +21,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -32,83 +36,358 @@
 
 :root {
   --radius: 0.5rem;
-  /* Light Mode — Warm newsprint paper & charcoal ink */
-  --background: oklch(0.975 0.008 85);
-  --foreground: oklch(0.19 0.015 65);
-  --card: oklch(0.993 0.004 85);
-  --card-foreground: oklch(0.19 0.015 65);
-  --popover: oklch(0.993 0.004 85);
-  --popover-foreground: oklch(0.19 0.015 65);
-  --primary: oklch(0.56 0.16 42);
-  --primary-foreground: oklch(0.99 0.005 85);
-  --secondary: oklch(0.94 0.012 80);
-  --secondary-foreground: oklch(0.24 0.018 65);
-  --muted: oklch(0.945 0.01 82);
-  --muted-foreground: oklch(0.46 0.016 70);
-  --accent: oklch(0.925 0.02 72);
-  --accent-foreground: oklch(0.24 0.02 65);
-  --destructive: oklch(0.54 0.2 25);
-  --border: oklch(0.885 0.012 80);
-  --input: oklch(0.885 0.012 80);
-  --ring: oklch(0.56 0.16 42);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Light Mode — Warm Gallery Paper & Crimson (taste-skill black-crimson inverse) */
+  --background: #f7f6f3;
+  --foreground: #141413;
+  --card: #ffffff;
+  --card-foreground: #141413;
+  --popover: #ffffff;
+  --popover-foreground: #141413;
+  --primary: #b11226;
+  --primary-foreground: #ffffff;
+  --primary-text: #a51023;
+  --secondary: #eceae4;
+  --secondary-foreground: #1c1b19;
+  --muted: #f0eee9;
+  --muted-foreground: #5c5b57;
+  --accent: #e9e6df;
+  --accent-foreground: #141413;
+  --destructive: #b91c1c;
+  --border: #e2dfd8;
+  --input: #d6d3cb;
+  --ring: #b11226;
 }
 
 .dark {
   --radius: 0.5rem;
-  /* Dark Mode — Deep matte graphite slate & luminous warm amber */
-  --background: oklch(0.155 0.008 250);
-  --foreground: oklch(0.945 0.008 85);
-  --card: oklch(0.195 0.01 250);
-  --card-foreground: oklch(0.945 0.008 85);
-  --popover: oklch(0.195 0.01 250);
-  --popover-foreground: oklch(0.945 0.008 85);
-  --primary: oklch(0.74 0.155 58);
-  --primary-foreground: oklch(0.15 0.015 50);
-  --secondary: oklch(0.245 0.012 250);
-  --secondary-foreground: oklch(0.93 0.008 85);
-  --muted: oklch(0.23 0.01 250);
-  --muted-foreground: oklch(0.71 0.012 80);
-  --accent: oklch(0.265 0.018 58);
-  --accent-foreground: oklch(0.95 0.01 85);
-  --destructive: oklch(0.64 0.2 25);
-  --border: oklch(0.285 0.012 250);
-  --input: oklch(0.285 0.012 250);
-  --ring: oklch(0.74 0.155 58);
+
+  /* Dark Mode — Carbon Black & Crimson (taste-skill dealt palette: black-crimson) */
+  --background: #0a0a0a;
+  --foreground: #efefef;
+  --card: #141414;
+  --card-foreground: #efefef;
+  --popover: #171717;
+  --popover-foreground: #efefef;
+  --primary: #c91d32;
+  --primary-foreground: #ffffff;
+  --primary-text: #f25c6e;
+  --secondary: #1e1e1e;
+  --secondary-foreground: #eaeaea;
+  --muted: #1b1b1b;
+  --muted-foreground: #9a9a9a;
+  --accent: #222222;
+  --accent-foreground: #efefef;
+  --destructive: #dc2626;
+  --border: #262626;
+  --input: #2e2e2e;
+  --ring: #e03549;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/60;
   }
+
   html {
     color-scheme: light;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
   }
+
   html.dark {
     color-scheme: dark;
   }
+
   body {
-    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-foreground transition-colors duration-200;
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-foreground;
     font-feature-settings:
       "rlig" 1,
       "calt" 1;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease;
   }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   h1,
   h2,
   h3 {
     text-wrap: balance;
   }
+
   p {
     text-wrap: pretty;
   }
 }
 
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Accessible skip link (taste-skill system.md) */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-160%);
+  transition: transform 160ms var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+/* Tactile press feedback (emilkowalski-skills) */
+.pressable {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* Native select arrow reset across Chromium/WebKit/Gecko */
+.custom-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: none !important;
+}
+
+.custom-select::-ms-expand {
+  display: none;
+}
+
+.custom-select::picker-icon {
+  display: none;
+}
+
+/* Capability-gated card lift & cover zoom (no sticky hover on touch devices) */
+.interactive-card {
+  transition:
+    transform 200ms var(--ease-out),
+    border-color 180ms ease,
+    box-shadow 200ms var(--ease-out);
+}
+
+.interactive-card .cover-zoom,
+.interactive-row .cover-zoom {
+  transition: transform 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .interactive-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--foreground) 24%, transparent);
+    box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.35);
+  }
+
+  .interactive-card:hover .cover-zoom,
+  .interactive-row:hover .cover-zoom {
+    transform: scale(1.03);
+  }
+}
+
 .cover-frame {
-  outline: 1px solid rgba(0, 0, 0, 0.08);
+  outline: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
   outline-offset: -1px;
 }
 
-.dark .cover-frame {
-  outline-color: rgba(255, 255, 255, 0.08);
+/* One-shot choreographed hero entrance (non-uniform delays, total < 300ms) */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter-lead {
+  animation: hero-rise 260ms var(--ease-out) both;
+}
+
+.hero-enter-support {
+  animation: hero-rise 240ms var(--ease-out) 55ms both;
+}
+
+.hero-enter-controls {
+  animation: hero-rise 220ms var(--ease-out) 95ms both;
+}
+
+/* Radix Dialog enter/exit animations (centered, scale 0.96 -> 1, faster exit) */
+@keyframes dialog-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-content-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dialog-content-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.dialog-overlay[data-state="open"] {
+  animation: dialog-overlay-in 220ms var(--ease-out) forwards;
+}
+
+.dialog-overlay[data-state="closed"] {
+  animation: dialog-overlay-out 150ms var(--ease-out) forwards;
+}
+
+.dialog-content[data-state="open"] {
+  transform-origin: center;
+  animation: dialog-content-in 220ms var(--ease-out) forwards;
+}
+
+.dialog-content[data-state="closed"] {
+  transform-origin: center;
+  animation: dialog-content-out 150ms var(--ease-out) forwards;
+}
+
+/* Slide-over Quick Inspector Drawer (iOS drawer curve, faster exit) */
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawer-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.drawer-content[data-state="open"] {
+  animation: drawer-in 340ms var(--ease-drawer) forwards;
+}
+
+.drawer-content[data-state="closed"] {
+  animation: drawer-out 220ms var(--ease-out) forwards;
+}
+
+/* GPU-composited progress bars */
+.meter-fill {
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-out);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Reduced motion: keep gentle opacity feedback, drop translation and scale motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter-lead,
+  .hero-enter-support,
+  .hero-enter-controls {
+    animation-name: dialog-overlay-in;
+    animation-delay: 0ms;
+    animation-duration: 160ms;
+  }
+
+  .dialog-content[data-state="open"],
+  .drawer-content[data-state="open"] {
+    animation-name: dialog-overlay-in;
+    animation-duration: 160ms;
+  }
+
+  .dialog-content[data-state="closed"],
+  .drawer-content[data-state="closed"] {
+    animation-name: dialog-overlay-out;
+    animation-duration: 120ms;
+  }
+
+  .interactive-card,
+  .interactive-card .cover-zoom,
+  .interactive-row .cover-zoom,
+  .pressable,
+  .meter-fill {
+    transition-duration: 0.01ms !important;
+  }
+
+  .interactive-card:hover,
+  .interactive-card:hover .cover-zoom,
+  .interactive-row:hover .cover-zoom,
+  .pressable:active {
+    transform: none !important;
+  }
 }

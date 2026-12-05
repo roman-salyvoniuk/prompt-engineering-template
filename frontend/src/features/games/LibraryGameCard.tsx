@@ -2,6 +2,7 @@ import type * as React from "react";
 import { Edit3, Heart, Star, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatPlayStatus } from "@/lib/format";
 import type { LibraryEntry } from "@/types";
 
 interface LibraryGameCardProps {
@@ -24,7 +25,7 @@ export function LibraryGameCard({
   const game = entry.game;
   if (!game) return null;
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onOpenDetails(game.id);
@@ -32,87 +33,89 @@ export function LibraryGameCard({
   };
 
   return (
-    <div
+    <article
       role="button"
       tabIndex={0}
       aria-label={`Open ${game.title} details`}
       onClick={() => onOpenDetails(game.id)}
       onKeyDown={handleKeyDown}
-      className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary/50 hover:shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="interactive-card group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <div className="aspect-[16/10] w-full overflow-hidden bg-muted relative cover-frame">
+      <div className="aspect-[16/9] w-full overflow-hidden bg-muted relative cover-frame">
         <img
-          src={game.cover_image}
+          src={game.cover_image || "/fallback-cover.svg"}
           alt={game.title}
-          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          className="cover-zoom h-full w-full object-cover"
           loading="lazy"
           onError={(e) => {
             e.currentTarget.onerror = null;
-            e.currentTarget.src =
-              "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80";
+            e.currentTarget.src = "/fallback-cover.svg";
           }}
         />
-        <button
-          type="button"
-          aria-pressed={entry.is_favorite}
-          aria-label={entry.is_favorite ? `Unfavorite ${game.title}` : `Favorite ${game.title}`}
-          disabled={isMutating}
-          onClick={async (e) => {
-            e.stopPropagation();
-            await onToggleFavorite(entry);
-          }}
-          className={`absolute top-2 left-2 flex h-7 w-7 items-center justify-center rounded-md backdrop-blur-xs shadow-xs transition-colors cursor-pointer ${
-            entry.is_favorite
-              ? "bg-rose-600 text-white"
-              : "bg-black/55 text-white/85 hover:bg-rose-600 hover:text-white"
-          }`}
-        >
-          <Heart className={`h-3.5 w-3.5 ${entry.is_favorite ? "fill-current" : ""}`} />
-        </button>
-        <div className="absolute top-2 right-2">
-          <Badge
-            variant={entry.status}
-            className="rounded-md bg-background/90 backdrop-blur-xs shadow-xs"
-          >
-            {entry.status.replace(/_/g, " ")}
+
+        <div className="absolute top-2.5 right-2.5">
+          <Badge variant={entry.status} className="bg-background/92 backdrop-blur-[2px] shadow-xs">
+            {formatPlayStatus(entry.status)}
           </Badge>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-3.5 gap-3">
+      <div className="flex flex-1 flex-col justify-between p-4 gap-3.5">
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span className="truncate max-w-[165px] font-medium">{game.developer}</span>
-            <span className="font-mono tabular-nums font-semibold">{game.release_year}</span>
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span className="truncate font-medium">{game.developer}</span>
+            <span className="font-mono tabular-nums shrink-0">{game.release_year}</span>
           </div>
-          <h3 className="font-bold text-[15px] leading-snug tracking-tight line-clamp-1 group-hover:text-primary transition-colors">
+
+          <h2 className="font-display font-semibold text-[15px] leading-snug tracking-[-0.02em] text-foreground line-clamp-1">
             {game.title}
-          </h3>
+          </h2>
+
           {entry.notes && (
-            <p className="font-serif italic text-xs text-muted-foreground line-clamp-2">
-              "{entry.notes}"
+            <p className="border-l-2 border-border pl-2.5 text-[13px] text-muted-foreground line-clamp-2 leading-relaxed">
+              {entry.notes}
             </p>
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-2.5 border-t border-border/70 text-xs">
+        <div className="flex items-center justify-between pt-3 border-t border-border text-xs">
           {entry.rating !== null ? (
-            <span className="flex items-center gap-1 font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400">
+            <span className="inline-flex items-center gap-1 font-mono tabular-nums font-medium text-amber-600 dark:text-amber-400">
               <Star className="h-3.5 w-3.5 fill-current" />
-              {entry.rating}/10
+              {entry.rating} / 10
             </span>
           ) : (
-            <span className="text-muted-foreground italic text-[11px]">Unrated</span>
+            <span className="text-muted-foreground">Unrated</span>
           )}
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
             <Button
               type="button"
               size="icon"
               variant="ghost"
-              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+              aria-pressed={entry.is_favorite}
+              aria-label={entry.is_favorite ? `Unfavorite ${game.title}` : `Favorite ${game.title}`}
+              title={entry.is_favorite ? "Remove from favorites" : "Mark as favorite"}
+              disabled={isMutating}
+              className={`h-8 w-8 ${
+                entry.is_favorite
+                  ? "text-primary-text hover:text-primary-text"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+              onClick={async (e) => {
+                e.stopPropagation();
+                await onToggleFavorite(entry);
+              }}
+            >
+              <Heart className={`h-3.5 w-3.5 ${entry.is_favorite ? "fill-current" : ""}`} />
+            </Button>
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
               aria-label={`Edit ${game.title}`}
-              title="Edit status, rating or notes"
+              title="Edit status, rating, or notes"
               onClick={(e) => {
                 e.stopPropagation();
                 onEdit(entry);
@@ -124,9 +127,9 @@ export function LibraryGameCard({
               type="button"
               size="icon"
               variant="ghost"
-              className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+              className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
               aria-label={`Remove ${game.title}`}
-              title="Remove from library"
+              title="Remove from collection"
               disabled={isMutating}
               onClick={(e) => {
                 e.stopPropagation();
@@ -138,6 +141,6 @@ export function LibraryGameCard({
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

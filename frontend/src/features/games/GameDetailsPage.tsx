@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { ArrowLeft, Info, Layers } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { GameHeroBanner } from "@/features/games/GameHeroBanner";
 import { GameTrackingCard } from "@/features/games/GameTrackingCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useLibrary } from "@/hooks/useLibrary";
+import { formatPlayStatus } from "@/lib/format";
 import { useGetGameQuery } from "@/store/api/gamesApi";
 import { setCurrentView } from "@/store/slices/appSlice";
 import type { AppDispatch, RootState } from "@/store/store";
@@ -30,23 +31,24 @@ export function GameDetailsPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-8 sm:px-8 max-w-6xl animate-pulse space-y-6">
-        <div className="h-9 w-32 bg-muted rounded-md" />
-        <div className="h-96 bg-muted rounded-xl" />
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-10 py-10 animate-pulse space-y-8">
+        <div className="h-64 bg-muted rounded-2xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-8 h-52 bg-muted rounded-2xl" />
+          <div className="lg:col-span-4 h-52 bg-muted rounded-2xl" />
+        </div>
       </div>
     );
   }
 
   if (isError || !game) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center max-w-md space-y-4">
-        <h2 className="font-serif text-2xl font-bold">Game Not Found</h2>
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-10 py-16 text-center space-y-4">
+        <h1 className="font-display text-2xl font-semibold">Game not found</h1>
         <p className="text-sm text-muted-foreground">
-          The requested game could not be retrieved from the catalog.
+          The requested title could not be loaded from the catalog.
         </p>
-        <Button onClick={() => dispatch(setCurrentView("catalog"))} className="rounded-md">
-          Back to Catalog
-        </Button>
+        <Button onClick={() => dispatch(setCurrentView("catalog"))}>Back to catalog</Button>
       </div>
     );
   }
@@ -54,133 +56,139 @@ export function GameDetailsPage() {
   const inLibrary = isInLibrary(game.id);
   const entry = getEntryForGame(game.id);
 
+  const handleAdd = async (gameId: string) => {
+    try {
+      const created = await addToLibrary(gameId);
+      if (created) toast.success(`Added ${game.title} to your collection`);
+    } catch {
+      toast.error("Could not add game to your collection.");
+    }
+  };
+
   const handleStatusChange = async (newStatus: PlayStatus) => {
-    if (entry) {
+    if (!entry) return;
+    try {
       await updateEntry(entry.id, { status: newStatus });
+      toast.success(`Marked as ${formatPlayStatus(newStatus)}`);
+    } catch {
+      toast.error("Could not update play status.");
     }
   };
 
   const handleRatingChange = async (newRating: number | null) => {
-    if (entry) {
+    if (!entry) return;
+    try {
       await updateEntry(entry.id, { rating: newRating });
+      toast.success(newRating !== null ? `Rated ${newRating}/10` : "Rating cleared");
+    } catch {
+      toast.error("Could not save rating.");
     }
   };
 
   const handleFavoriteToggle = async () => {
-    if (entry) {
-      await updateEntry(entry.id, { is_favorite: !entry.is_favorite });
+    if (!entry) return;
+    try {
+      const nextFav = !entry.is_favorite;
+      await updateEntry(entry.id, { is_favorite: nextFav });
+      toast.success(nextFav ? "Added to favorites" : "Removed from favorites");
+    } catch {
+      toast.error("Could not update favorite status.");
     }
   };
 
   const handleNotesSave = async (notes: string) => {
-    if (entry) {
+    if (!entry) return;
+    try {
       await updateEntry(entry.id, { notes });
+      toast.success("Notes saved");
+    } catch {
+      toast.error("Could not save notes.");
     }
   };
 
   const handleConfirmedRemove = async () => {
-    if (entry) {
+    if (!entry) return;
+    try {
       await removeEntry(entry.id);
+      toast.success(`Removed ${game.title} from your collection`);
+    } catch {
+      toast.error("Could not remove game.");
     }
   };
 
   return (
-    <div className="container mx-auto px-4 py-6 sm:px-8 max-w-6xl space-y-6">
-      <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => dispatch(setCurrentView("catalog"))}
-          className="text-muted-foreground hover:text-foreground -ml-2 rounded-md"
-        >
-          <ArrowLeft className="mr-1.5 h-4 w-4" />
-          Back to Catalog
-        </Button>
-      </div>
-
+    <div>
       <GameHeroBanner
         game={game}
         inLibrary={inLibrary}
         entry={entry}
         isAuthenticated={isAuthenticated}
         isMutating={isMutating}
+        onBack={() => dispatch(setCurrentView("catalog"))}
         onLoginClick={openLoginModal}
-        onAddToLibrary={addToLibrary}
+        onAddToLibrary={handleAdd}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 sm:p-7 space-y-3 shadow-2xs">
-            <h2 className="font-serif text-xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-              <Info className="h-5 w-5 text-primary" />
-              About the Game
-            </h2>
-            <p className="text-sm sm:text-[15px] leading-relaxed text-muted-foreground whitespace-pre-line">
-              {game.description}
-            </p>
-          </div>
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-10 py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-10 items-start">
+          <div className="lg:col-span-7 xl:col-span-8 space-y-8">
+            <section className="space-y-3">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
+                About
+              </h2>
+              <p className="text-[15px] leading-[1.7] text-muted-foreground max-w-[65ch] whitespace-pre-line">
+                {game.description}
+              </p>
+            </section>
 
-          <div className="rounded-xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-2xs">
-            <h2 className="font-serif text-xl font-bold tracking-tight flex items-center gap-2 text-foreground">
-              <Layers className="h-5 w-5 text-primary" />
-              Game Overview
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-              <div className="rounded-lg border border-border bg-muted/35 p-3.5 space-y-1">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Developer / Publisher
-                </span>
-                <p className="font-semibold text-sm text-foreground">{game.developer}</p>
+            <dl className="border-t border-b border-border divide-y divide-border">
+              <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-sm">
+                <dt className="text-muted-foreground">Developer</dt>
+                <dd className="sm:col-span-2 font-medium text-foreground">{game.developer}</dd>
               </div>
-
-              <div className="rounded-lg border border-border bg-muted/35 p-3.5 space-y-1">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Release Year
-                </span>
-                <p className="font-mono tabular-nums font-semibold text-sm text-foreground">
+              <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-sm">
+                <dt className="text-muted-foreground">Release year</dt>
+                <dd className="sm:col-span-2 font-mono tabular-nums font-medium text-foreground">
                   {game.release_year}
-                </p>
+                </dd>
               </div>
-
-              <div className="rounded-lg border border-border bg-muted/35 p-3.5 space-y-1">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Primary Genres
-                </span>
-                <p className="font-semibold text-sm text-foreground">{game.genres.join(", ")}</p>
+              <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-sm">
+                <dt className="text-muted-foreground">Genres</dt>
+                <dd className="sm:col-span-2 font-medium text-foreground">
+                  {game.genres.join(", ")}
+                </dd>
               </div>
-
-              <div className="rounded-lg border border-border bg-muted/35 p-3.5 space-y-1">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Supported Platforms
-                </span>
-                <p className="font-semibold text-sm text-foreground">{game.platforms.join(", ")}</p>
+              <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-sm">
+                <dt className="text-muted-foreground">Platforms</dt>
+                <dd className="sm:col-span-2 font-medium text-foreground">
+                  {game.platforms.join(", ")}
+                </dd>
               </div>
-            </div>
+            </dl>
           </div>
-        </div>
 
-        <div className="lg:col-span-1 space-y-6">
-          <GameTrackingCard
-            isAuthenticated={isAuthenticated}
-            inLibrary={inLibrary}
-            entry={entry}
-            isMutating={isMutating}
-            onStatusChange={handleStatusChange}
-            onRatingChange={handleRatingChange}
-            onFavoriteToggle={handleFavoriteToggle}
-            onNotesSave={handleNotesSave}
-            onRequestRemove={() => setConfirmOpen(true)}
-          />
+          <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">
+            <GameTrackingCard
+              isAuthenticated={isAuthenticated}
+              inLibrary={inLibrary}
+              entry={entry}
+              isMutating={isMutating}
+              onStatusChange={handleStatusChange}
+              onRatingChange={handleRatingChange}
+              onFavoriteToggle={handleFavoriteToggle}
+              onNotesSave={handleNotesSave}
+              onRequestRemove={() => setConfirmOpen(true)}
+            />
+          </div>
         </div>
       </div>
 
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Remove from library?"
-        description={`Remove "${game.title}" from your personal library? It will remain in the global catalog.`}
-        confirmLabel="Remove Game"
+        title="Remove from collection?"
+        description={`Remove "${game.title}" from your personal collection? The game remains in the catalog.`}
+        confirmLabel="Remove game"
         isLoading={isMutating}
         onConfirm={handleConfirmedRemove}
       />

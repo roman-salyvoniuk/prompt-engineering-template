@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Gamepad2, Heart, Library } from "lucide-react";
+import type { LibraryFilter } from "@/store/slices/appSlice";
 
 interface ProfileStatCardsProps {
   total: number;
@@ -6,6 +6,7 @@ interface ProfileStatCardsProps {
   playingCount: number;
   completedCount: number;
   favoritesCount: number;
+  onSelectFilter: (filter: LibraryFilter) => void;
 }
 
 export function ProfileStatCards({
@@ -14,68 +15,62 @@ export function ProfileStatCards({
   playingCount,
   completedCount,
   favoritesCount,
+  onSelectFilter,
 }: ProfileStatCardsProps) {
   const statCards = [
     {
-      label: "Total",
+      filter: "all" as const,
+      label: "Total saved",
       value: total,
-      caption: "In collection",
-      valueClass: "text-foreground",
-      icon: <Library className="h-4 w-4 text-primary" />,
-      spanClass: "",
+      dotClass: "bg-foreground",
     },
     {
-      label: "Want to Play",
-      value: wantCount,
-      caption: "In backlog",
-      valueClass: "text-amber-600 dark:text-amber-400",
-      icon: <Clock className="h-4 w-4 text-amber-500" />,
-      spanClass: "",
-    },
-    {
+      filter: "playing" as const,
       label: "Playing",
       value: playingCount,
-      caption: "Active sessions",
-      valueClass: "text-blue-600 dark:text-blue-400",
-      icon: <Gamepad2 className="h-4 w-4 text-blue-500" />,
-      spanClass: "",
+      dotClass: "bg-sky-500",
     },
     {
+      filter: "want_to_play" as const,
+      label: "Want to play",
+      value: wantCount,
+      dotClass: "bg-amber-500",
+    },
+    {
+      filter: "completed" as const,
       label: "Completed",
       value: completedCount,
-      caption: "Finished games",
-      valueClass: "text-emerald-600 dark:text-emerald-400",
-      icon: <CheckCircle2 className="h-4 w-4 text-emerald-500" />,
-      spanClass: "",
+      dotClass: "bg-emerald-500",
     },
     {
+      filter: "favorites" as const,
       label: "Favorites",
       value: favoritesCount,
-      caption: "Top picks",
-      valueClass: "text-rose-600 dark:text-rose-400",
-      icon: <Heart className="h-4 w-4 text-rose-500 fill-rose-500" />,
-      spanClass: "col-span-2 sm:col-span-1",
+      dotClass: "bg-primary",
     },
-  ] as const;
+  ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-      {statCards.map((card) => (
-        <div
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      {statCards.map((card, index) => (
+        <button
           key={card.label}
-          className={`rounded-lg border border-border bg-card p-4.5 space-y-2 shadow-2xs ${card.spanClass}`}
+          type="button"
+          onClick={() => onSelectFilter(card.filter)}
+          className={`pressable group rounded-xl border border-border bg-card p-5 text-left transition-[border-color,background-color,transform] duration-150 hover:border-foreground/25 hover:bg-muted/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            index === statCards.length - 1 ? "col-span-2 sm:col-span-1" : ""
+          }`}
         >
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span className="font-medium group-hover:text-foreground transition-colors">
               {card.label}
             </span>
-            {card.icon}
+            <span aria-hidden="true" className={`h-2 w-2 rounded-full shrink-0 ${card.dotClass}`} />
           </div>
-          <div className={`font-mono tabular-nums text-3xl font-bold ${card.valueClass}`}>
+          <div className="mt-3 font-mono tabular-nums text-3xl font-semibold tracking-tight text-foreground">
             {card.value}
           </div>
-          <p className="text-[11px] text-muted-foreground">{card.caption}</p>
-        </div>
+        </button>
       ))}
     </div>
   );

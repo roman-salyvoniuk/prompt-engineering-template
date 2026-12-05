@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import {
   useImportLibraryMutation,
   useLazyExportLibraryCsvQuery,
@@ -31,9 +32,13 @@ export function useLibraryTransfer() {
     try {
       const data = await triggerExportJson().unwrap();
       triggerDownload(JSON.stringify(data, null, 2), "gamelibrary-export.json", "application/json");
-      setFeedbackMessage(`Exported ${data.total_entries} library entries to JSON.`);
+      const msg = `Exported ${data.total_entries} library entries to JSON.`;
+      setFeedbackMessage(msg);
+      toast.success(msg);
     } catch {
-      setErrorMessage("Failed to export library as JSON.");
+      const err = "Failed to export collection as JSON.";
+      setErrorMessage(err);
+      toast.error(err);
     }
   };
 
@@ -42,9 +47,13 @@ export function useLibraryTransfer() {
     try {
       const csvText = await triggerExportCsv().unwrap();
       triggerDownload(csvText, "gamelibrary-export.csv", "text/csv;charset=utf-8");
-      setFeedbackMessage("Exported library to CSV.");
+      const msg = "Exported collection to CSV.";
+      setFeedbackMessage(msg);
+      toast.success(msg);
     } catch {
-      setErrorMessage("Failed to export library as CSV.");
+      const err = "Failed to export collection as CSV.";
+      setErrorMessage(err);
+      toast.error(err);
     }
   };
 
@@ -61,18 +70,22 @@ export function useLibraryTransfer() {
           ? (raw as { entries: unknown[] }).entries
           : null;
       if (!rawList) {
-        setErrorMessage("Invalid JSON format: expected an array or an object with 'entries'.");
+        const err = "Invalid JSON format: expected an array or an object with 'entries'.";
+        setErrorMessage(err);
+        toast.error(err);
         return;
       }
       const result = await importLibrary({
         entries: rawList as LibraryImportItem[],
         merge_strategy: mergeStrategy,
       }).unwrap();
-      setFeedbackMessage(
-        `Import complete: ${result.imported_count} added, ${result.updated_count} updated, ${result.skipped_count} skipped.`
-      );
+      const msg = `Imported ${result.imported_count}, updated ${result.updated_count}, skipped ${result.skipped_count}.`;
+      setFeedbackMessage(msg);
+      toast.success(msg);
     } catch {
-      setErrorMessage("Failed to import JSON file. Verify file syntax and entry schema.");
+      const err = "Could not import JSON file. Verify file syntax and entry schema.";
+      setErrorMessage(err);
+      toast.error(err);
     }
   };
 
