@@ -1,6 +1,7 @@
 import { useDispatch } from "react-redux";
 import { ArrowRight, RefreshCw, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GamerDnaSection } from "@/features/ai/GamerDnaSection";
 import { ProfileStatCards } from "@/features/games/ProfileStatCards";
 import { useAuth } from "@/hooks/useAuth";
 import { useLibrary } from "@/hooks/useLibrary";
@@ -150,6 +151,8 @@ export function ProfilePage() {
             favoritesCount={stats?.favorites_count ?? 0}
             onSelectFilter={handleOpenFilter}
           />
+
+          <GamerDnaSection totalGames={total} />
 
           <section className="rounded-2xl border border-border bg-card p-6 space-y-5">
             <div className="flex items-baseline justify-between gap-2">

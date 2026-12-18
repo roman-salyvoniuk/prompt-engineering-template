@@ -5,6 +5,7 @@ class GameBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
     description: str = Field(default="")
     cover_image: str = Field(default="")
+    hero_image: str = Field(default="")
     genres: list[str] = Field(default_factory=list)
     platforms: list[str] = Field(default_factory=list)
     release_year: int = Field(default=2024)

@@ -45,7 +45,7 @@ export function CatalogSpotlightHero({
       <div className="pointer-events-none absolute inset-0">
         <img
           key={activeGame.id}
-          src={activeGame.cover_image || "/fallback-cover.svg"}
+          src={activeGame.hero_image || activeGame.cover_image || "/fallback-cover.svg"}
           alt=""
           className="h-full w-full object-cover object-center opacity-55 transition-opacity duration-200"
           onError={(e) => {

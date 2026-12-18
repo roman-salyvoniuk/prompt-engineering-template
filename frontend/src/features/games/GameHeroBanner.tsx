@@ -29,7 +29,7 @@ export function GameHeroBanner({
     <section className="relative w-full overflow-hidden border-b border-border bg-[#0a0a0a] text-[#efefef]">
       <div className="pointer-events-none absolute inset-0">
         <img
-          src={game.cover_image || "/fallback-cover.svg"}
+          src={game.hero_image || game.cover_image || "/fallback-cover.svg"}
           alt=""
           className="h-full w-full object-cover opacity-35 blur-[2px] scale-105"
           onError={(e) => {

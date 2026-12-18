@@ -1,3 +1,3 @@
-from app.routers import auth, games, library, users
+from app.routers import ai, auth, games, library, users
 
-__all__ = ["auth", "games", "library", "users"]
+__all__ = ["ai", "auth", "games", "library", "users"]

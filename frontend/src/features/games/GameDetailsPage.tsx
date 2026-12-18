@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { GameVerdictCard } from "@/features/ai/GameVerdictCard";
 import { GameHeroBanner } from "@/features/games/GameHeroBanner";
 import { GameTrackingCard } from "@/features/games/GameTrackingCard";
 import { useAuth } from "@/hooks/useAuth";
@@ -165,6 +166,13 @@ export function GameDetailsPage() {
                 </dd>
               </div>
             </dl>
+
+            <GameVerdictCard
+              key={game.id}
+              gameId={game.id}
+              gameTitle={game.title}
+              isAuthenticated={isAuthenticated}
+            />
           </div>
 
           <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">

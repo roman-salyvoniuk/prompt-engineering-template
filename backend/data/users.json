@@ -14,5 +14,13 @@
     "hashed_password": "708d0aee7ac66bde9acf9e238cabbe18727c391abb1d803f979111d0671b0251",
     "salt": "3a9dbe5431e804ccc7b452528d7dbd51",
     "created_at": "2026-09-24T16:08:51.597882Z"
+  },
+  {
+    "id": "f9867a53-d48c-42ba-8d88-6a7f297200a9",
+    "username": "bleb1kk",
+    "email": "bleb1kk@gmail.com",
+    "hashed_password": "d31c0bac9031434098fbcc60f2959611d08788fde6c2c1e5cd836c62f52c682c",
+    "salt": "13ffdd20d25d745b20e5e82a7708ba8b",
+    "created_at": "2026-12-15T20:51:45.597828Z"
   }
 ]

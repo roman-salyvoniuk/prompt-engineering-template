@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { CommandSearchDialog } from "@/components/CommandSearchDialog";
 import { BrandMark, Navbar } from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
+import { AiLabPage } from "@/features/ai/AiLabPage";
 import { AuthModal } from "@/features/auth/AuthModal";
 import { CatalogPage } from "@/features/games/CatalogPage";
 import { GameDetailsPage } from "@/features/games/GameDetailsPage";
@@ -60,6 +61,7 @@ function App() {
 
   const renderMainView = () => {
     if (currentView === "details") return <GameDetailsPage />;
+    if (currentView === "ai_lab") return <AiLabPage />;
     if (currentView === "library") {
       return isAuthenticated ? <MyLibraryPage /> : <GuestProtectedView />;
     }
@@ -89,13 +91,20 @@ function App() {
             </span>
           </div>
 
-          <div className="flex items-center gap-6 text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-sm">
             <button
               type="button"
               onClick={() => dispatch(setCurrentView("catalog"))}
               className="hover:text-foreground transition-colors cursor-pointer"
             >
               Catalog
+            </button>
+            <button
+              type="button"
+              onClick={() => dispatch(setCurrentView("ai_lab"))}
+              className="hover:text-foreground transition-colors cursor-pointer"
+            >
+              AI Lab
             </button>
             <button
               type="button"

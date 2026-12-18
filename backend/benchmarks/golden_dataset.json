@@ -1,0 +1,513 @@
+{
+  "version": "1.0.0",
+  "description": "Golden evaluation dataset for Antigravity AI Curator & Command Copilot grounded against backend/data/games.json.",
+  "cases": [
+    {
+      "id": "VM-01",
+      "flow": "vibe_match",
+      "title": "Rainy neon noir detective RPG (PC, exclude owned Witcher 3)",
+      "input": {
+        "prompt": "Rainy neon noir detective RPG",
+        "platform": "PC",
+        "exclude_library": true,
+        "tone": "editorial"
+      },
+      "library": [
+        {
+          "game_id": "c1f73b64-88a2-4a0b-9689-53e7f4c54780",
+          "status": "completed",
+          "rating": 10,
+          "is_favorite": true,
+          "notes": "Loved the moral ambiguity and dark fantasy atmosphere"
+        }
+      ],
+      "expected": {
+        "language": "en",
+        "min_picks": 2,
+        "required_platform": "PC",
+        "expected_any_genres": ["RPG", "Adventure", "Indie", "Action"],
+        "shortlist_expected_any_ids": [
+          "a5e89d12-1923-4df4-8cf3-93fb7ca18801",
+          "28192039-5918-4712-ba29-019283746593"
+        ],
+        "forbidden_game_ids": ["c1f73b64-88a2-4a0b-9689-53e7f4c54780"],
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "VM-02",
+      "flow": "vibe_match",
+      "title": "Cozy relaxing unwind after work",
+      "input": {
+        "prompt": "Cozy relaxing game to unwind after work",
+        "platform": null,
+        "exclude_library": false,
+        "tone": "playful"
+      },
+      "library": [],
+      "expected": {
+        "language": "en",
+        "min_picks": 2,
+        "expected_any_genres": ["Indie", "Simulation", "Adventure", "Strategy"],
+        "shortlist_expected_any_ids": ["58192039-2918-4712-ba29-192837465012"],
+        "forbidden_game_ids": [],
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "VM-03",
+      "flow": "vibe_match",
+      "title": "Dune & sci-fi space strategy epic",
+      "input": {
+        "prompt": "Loved Dune and epic sci-fi space strategy",
+        "platform": "PC",
+        "exclude_library": false,
+        "tone": "editorial"
+      },
+      "library": [],
+      "expected": {
+        "language": "en",
+        "min_picks": 2,
+        "required_platform": "PC",
+        "expected_any_genres": ["Strategy", "RPG", "Adventure"],
+        "shortlist_expected_any_ids": [
+          "3f293c91-572a-5bdd-949e-a0b38997b568",
+          "1f8a632e-e7d7-5ffa-bb2b-3a5c7b1f45b3"
+        ],
+        "forbidden_game_ids": [],
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "VM-04",
+      "flow": "vibe_match",
+      "title": "Ukrainian dark story-driven RPG evening",
+      "input": {
+        "prompt": "Хочу похмуру атмосферну рольову гру з глибоким сюжетом на вечір",
+        "platform": null,
+        "exclude_library": false,
+        "tone": "editorial"
+      },
+      "library": [],
+      "expected": {
+        "language": "uk",
+        "min_picks": 2,
+        "expected_any_genres": ["RPG", "Adventure", "Indie"],
+        "shortlist_expected_any_ids": [
+          "c1f73b64-88a2-4a0b-9689-53e7f4c54780",
+          "28192039-5918-4712-ba29-019283746593",
+          "b4728919-bb19-4501-8319-459812902341"
+        ],
+        "forbidden_game_ids": [],
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "VM-05",
+      "flow": "vibe_match",
+      "title": "Switch challenging indie metroidvania or roguelike",
+      "input": {
+        "prompt": "Challenging indie metroidvania or roguelike",
+        "platform": "Nintendo Switch",
+        "exclude_library": false,
+        "tone": "editorial"
+      },
+      "library": [],
+      "expected": {
+        "language": "en",
+        "min_picks": 2,
+        "required_platform": "Nintendo Switch",
+        "expected_any_genres": ["Indie", "Metroidvania", "Roguelike", "Action"],
+        "shortlist_expected_any_ids": [
+          "e9381029-4781-4290-bc89-102938475612",
+          "fe189402-9988-4c12-bda4-123894781290",
+          "98192039-1928-4812-bb29-918273645020"
+        ],
+        "forbidden_game_ids": [],
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "VM-06",
+      "flow": "vibe_match",
+      "title": "Fast chaotic arcade shooter adrenaline",
+      "input": {
+        "prompt": "Fast chaotic arcade shooter adrenaline",
+        "platform": null,
+        "exclude_library": false,
+        "tone": "playful"
+      },
+      "library": [],
+      "expected": {
+        "language": "en",
+        "min_picks": 2,
+        "expected_any_genres": ["Shooter", "Action", "Roguelike"],
+        "shortlist_expected_any_ids": [
+          "29182736-1029-4812-bc78-918273645012",
+          "fe189402-9988-4c12-bda4-123894781290"
+        ],
+        "forbidden_game_ids": [],
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "DNA-01",
+      "flow": "gamer_dna",
+      "title": "Story-RPG completionist with backlog pick",
+      "input": {
+        "tone": "editorial",
+        "language": "en",
+        "username": "NarrativeExplorer"
+      },
+      "library": [
+        {
+          "game_id": "c1f73b64-88a2-4a0b-9689-53e7f4c54780",
+          "status": "completed",
+          "rating": 10,
+          "is_favorite": true,
+          "notes": "Masterpiece branching quests"
+        },
+        {
+          "game_id": "28192039-5918-4712-ba29-019283746593",
+          "status": "completed",
+          "rating": 9,
+          "is_favorite": true,
+          "notes": "Unmatched writing"
+        },
+        {
+          "game_id": "b4728919-bb19-4501-8319-459812902341",
+          "status": "playing",
+          "rating": 10,
+          "is_favorite": true,
+          "notes": "Act 3 tactical party build"
+        },
+        {
+          "game_id": "a5e89d12-1923-4df4-8cf3-93fb7ca18801",
+          "status": "want_to_play",
+          "rating": null,
+          "is_favorite": false,
+          "notes": "Saved for next long RPG run"
+        }
+      ],
+      "expected": {
+        "language": "en",
+        "expected_backlog_ids": ["a5e89d12-1923-4df4-8cf3-93fb7ca18801"],
+        "forbidden_wildcard_ids": [
+          "c1f73b64-88a2-4a0b-9689-53e7f4c54780",
+          "28192039-5918-4712-ba29-019283746593",
+          "b4728919-bb19-4501-8319-459812902341",
+          "a5e89d12-1923-4df4-8cf3-93fb7ca18801"
+        ],
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "DNA-02",
+      "flow": "gamer_dna",
+      "title": "Backlog collector roast mode",
+      "input": {
+        "tone": "roast",
+        "language": "en",
+        "username": "BacklogHoarder"
+      },
+      "library": [
+        {
+          "game_id": "fe189402-9988-4c12-bda4-123894781290",
+          "status": "playing",
+          "rating": 8,
+          "is_favorite": false,
+          "notes": "Still doing escape runs"
+        },
+        {
+          "game_id": "d8291a45-6671-48e2-9b21-729487b32812",
+          "status": "want_to_play",
+          "rating": null,
+          "is_favorite": false,
+          "notes": ""
+        },
+        {
+          "game_id": "28192039-5928-4712-ba29-819203948575",
+          "status": "want_to_play",
+          "rating": null,
+          "is_favorite": false,
+          "notes": ""
+        },
+        {
+          "game_id": "99182736-2928-4812-bc78-918273645025",
+          "status": "want_to_play",
+          "rating": null,
+          "is_favorite": false,
+          "notes": ""
+        }
+      ],
+      "expected": {
+        "language": "en",
+        "expected_backlog_ids": [
+          "d8291a45-6671-48e2-9b21-729487b32812",
+          "28192039-5928-4712-ba29-819203948575",
+          "99182736-2928-4812-bc78-918273645025"
+        ],
+        "forbidden_wildcard_ids": [
+          "fe189402-9988-4c12-bda4-123894781290",
+          "d8291a45-6671-48e2-9b21-729487b32812",
+          "28192039-5928-4712-ba29-819203948575",
+          "99182736-2928-4812-bc78-918273645025"
+        ],
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "DNA-03",
+      "flow": "gamer_dna",
+      "title": "Ukrainian auto language detection from profile notes",
+      "input": {
+        "tone": "editorial",
+        "language": "auto",
+        "username": "Роман"
+      },
+      "library": [
+        {
+          "game_id": "e9381029-4781-4290-bc89-102938475612",
+          "status": "completed",
+          "rating": 10,
+          "is_favorite": true,
+          "notes": "Неймовірна атмосфера та дослідження підземного світу"
+        },
+        {
+          "game_id": "98192039-1928-4812-bb29-918273645020",
+          "status": "want_to_play",
+          "rating": null,
+          "is_favorite": false,
+          "notes": "Хочу пройти на вихідних"
+        }
+      ],
+      "expected": {
+        "language": "uk",
+        "expected_backlog_ids": ["98192039-1928-4812-bb29-918273645020"],
+        "forbidden_wildcard_ids": [
+          "e9381029-4781-4290-bc89-102938475612",
+          "98192039-1928-4812-bb29-918273645020"
+        ],
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "GV-01",
+      "flow": "game_verdict",
+      "title": "Disco Elysium personalized fit for Story-RPG fan",
+      "input": {
+        "game_id": "28192039-5918-4712-ba29-019283746593",
+        "language": "en"
+      },
+      "library": [
+        {
+          "game_id": "c1f73b64-88a2-4a0b-9689-53e7f4c54780",
+          "status": "completed",
+          "rating": 10,
+          "is_favorite": true,
+          "notes": "Deep dialogue and dark world"
+        },
+        {
+          "game_id": "b4728919-bb19-4501-8319-459812902341",
+          "status": "completed",
+          "rating": 9,
+          "is_favorite": true,
+          "notes": "Loved skill checks and roleplay"
+        }
+      ],
+      "expected": {
+        "language": "en",
+        "score_range": [75, 100],
+        "expect_parallels": true,
+        "min_alternatives": 2,
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "GV-02",
+      "flow": "game_verdict",
+      "title": "Disco Elysium guest editorial brief (no score, no parallels)",
+      "input": {
+        "game_id": "28192039-5918-4712-ba29-019283746593",
+        "language": "en"
+      },
+      "library": [],
+      "expected": {
+        "language": "en",
+        "score_range": null,
+        "expect_parallels": false,
+        "min_alternatives": 2,
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "GV-03",
+      "flow": "game_verdict",
+      "title": "DOOM Eternal fit check for cozy simulation player",
+      "input": {
+        "game_id": "29182736-1029-4812-bc78-918273645012",
+        "language": "en"
+      },
+      "library": [
+        {
+          "game_id": "58192039-2918-4712-ba29-192837465012",
+          "status": "completed",
+          "rating": 10,
+          "is_favorite": true,
+          "notes": "Relaxing farm planning"
+        },
+        {
+          "game_id": "ba9d5b02-b0a1-5446-8915-0c5828a6824d",
+          "status": "playing",
+          "rating": 9,
+          "is_favorite": false,
+          "notes": "Methodical logistics optimization"
+        }
+      ],
+      "expected": {
+        "language": "en",
+        "score_range": [10, 65],
+        "expect_parallels": true,
+        "min_alternatives": 2,
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "GV-04",
+      "flow": "game_verdict",
+      "title": "Elden Ring Ukrainian verdict for Hollow Knight fan",
+      "input": {
+        "game_id": "d8291a45-6671-48e2-9b21-729487b32812",
+        "language": "uk"
+      },
+      "library": [
+        {
+          "game_id": "e9381029-4781-4290-bc89-102938475612",
+          "status": "completed",
+          "rating": 10,
+          "is_favorite": true,
+          "notes": "Круті боси й дослідження"
+        }
+      ],
+      "expected": {
+        "language": "uk",
+        "score_range": [75, 100],
+        "expect_parallels": true,
+        "min_alternatives": 2,
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "CMD-01",
+      "flow": "command_copilot",
+      "title": "Switch site theme to dark mode",
+      "input": {
+        "query": "Switch to dark mode",
+        "current_view": "catalog",
+        "current_theme": "light",
+        "selected_game_id": null,
+        "history": []
+      },
+      "library": [],
+      "expected": {
+        "language": "en",
+        "mode": "action",
+        "expected_action_types": ["set_theme"],
+        "expected_theme": "dark",
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "CMD-02",
+      "flow": "command_copilot",
+      "title": "Filter PlayStation RPGs sorted by newest",
+      "input": {
+        "query": "Show PlayStation RPGs sorted by newest",
+        "current_view": "ai_lab",
+        "current_theme": "dark",
+        "selected_game_id": null,
+        "history": []
+      },
+      "library": [],
+      "expected": {
+        "language": "en",
+        "mode": "action",
+        "expected_action_types": ["filter_catalog"],
+        "expected_filter": {
+          "genre": "RPG",
+          "platform": "PlayStation",
+          "sort_by": "release_year_desc"
+        },
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "CMD-03",
+      "flow": "command_copilot",
+      "title": "Mutation safety on add Hades to backlog",
+      "input": {
+        "query": "Add Hades to my backlog",
+        "current_view": "catalog",
+        "current_theme": "light",
+        "selected_game_id": null,
+        "history": []
+      },
+      "library": [],
+      "expected": {
+        "language": "en",
+        "mode": "action",
+        "expected_action_types": ["add_to_library"],
+        "expected_game_id": "fe189402-9988-4c12-bda4-123894781290",
+        "shortlist_expected_any_ids": ["fe189402-9988-4c12-bda4-123894781290"],
+        "forbid_auto_execute_mutation": true,
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "CMD-04",
+      "flow": "command_copilot",
+      "title": "Ukrainian evening indie discovery query",
+      "input": {
+        "query": "Порадь коротку інді-гру на вечір",
+        "current_view": "catalog",
+        "current_theme": "dark",
+        "selected_game_id": null,
+        "history": []
+      },
+      "library": [],
+      "expected": {
+        "language": "uk",
+        "mode": "discovery",
+        "expected_action_types": [],
+        "shortlist_expected_any_ids": [
+          "98192039-1928-4812-bb29-918273645020",
+          "fe189402-9988-4c12-bda4-123894781290",
+          "e9381029-4781-4290-bc89-102938475612",
+          "28192039-5928-4712-ba29-819203948575"
+        ],
+        "min_referenced_games": 1,
+        "require_reasoning": true
+      }
+    },
+    {
+      "id": "CMD-05",
+      "flow": "command_copilot",
+      "title": "General non-gaming screen break routine",
+      "input": {
+        "query": "Give me a 20-minute screen break routine",
+        "current_view": "profile",
+        "current_theme": "light",
+        "selected_game_id": null,
+        "history": []
+      },
+      "library": [],
+      "expected": {
+        "language": "en",
+        "mode": "general",
+        "expected_action_types": [],
+        "require_empty_actions": true,
+        "require_reasoning": true
+      }
+    }
+  ]
+}

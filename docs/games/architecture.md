@@ -92,6 +92,7 @@ Stores the global game catalog:
     "title": "The Witcher 3: Wild Hunt",
     "description": "An open-world RPG set in a dark fantasy universe.",
     "cover_image": "https://images.example.com/witcher3.jpg",
+    "hero_image": "https://images.example.com/witcher3-hero.jpg",
     "genres": ["RPG", "Action"],
     "platforms": ["PC", "PlayStation", "Xbox", "Nintendo Switch"],
     "release_year": 2015,

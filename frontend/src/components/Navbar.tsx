@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
-import { BarChart3, Compass, Library, Lock, LogOut, Search } from "lucide-react";
+import { BarChart3, Compass, Library, Lock, LogOut, Search, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -8,29 +9,16 @@ import { useLibrary } from "@/hooks/useLibrary";
 import { setCurrentView, type AppView } from "@/store/slices/appSlice";
 import type { AppDispatch, RootState } from "@/store/store";
 
-export function BrandMark({ className = "h-7 w-7" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={`shrink-0 ${className}`}>
-      <rect width="32" height="32" rx="8" className="fill-foreground" />
-      <rect
-        x="6.5"
-        y="7.5"
-        width="19"
-        height="17"
-        rx="3.5"
-        className="stroke-background"
-        strokeWidth="2"
-      />
-      <path
-        d="M11.25 16h4.5M13.5 13.75v4.5"
-        className="stroke-background"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <circle cx="20.75" cy="14.5" r="1.65" className="fill-primary" />
-      <circle cx="18.75" cy="17.9" r="1.35" className="fill-background" />
-    </svg>
-  );
+export { BrandMark };
+
+interface NavItem {
+  id: AppView;
+  label: string;
+  active: boolean;
+  icon: typeof Compass;
+  showDesktopIcon?: boolean;
+  badge?: number;
+  locked?: boolean;
 }
 
 interface NavbarProps {
@@ -53,14 +41,7 @@ export function Navbar({ onOpenCommandSearch }: NavbarProps) {
     toast.success("Signed out");
   };
 
-  const navItems: {
-    id: AppView;
-    label: string;
-    active: boolean;
-    icon: typeof Compass;
-    badge?: number;
-    locked?: boolean;
-  }[] = [
+  const navItems: NavItem[] = [
     {
       id: "catalog",
       label: "Catalog",
@@ -81,6 +62,13 @@ export function Navbar({ onOpenCommandSearch }: NavbarProps) {
       active: currentView === "profile",
       icon: BarChart3,
       locked: !isAuthenticated,
+    },
+    {
+      id: "ai_lab",
+      label: "AI Lab",
+      active: currentView === "ai_lab",
+      icon: Sparkles,
+      showDesktopIcon: true,
     },
   ];
 
@@ -109,31 +97,39 @@ export function Navbar({ onOpenCommandSearch }: NavbarProps) {
             aria-label="Primary navigation"
             className="hidden md:flex items-center justify-center h-16 gap-1"
           >
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                aria-current={item.active ? "page" : undefined}
-                className={`relative flex h-full items-center gap-2 px-4 text-[15px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
-                  item.active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <span>{item.label}</span>
-                {item.badge !== undefined && (
-                  <span className="rounded-md bg-secondary px-1.5 py-0.5 font-mono tabular-nums text-[11px] font-medium text-foreground">
-                    {item.badge}
-                  </span>
-                )}
-                {item.locked && <Lock className="h-3.5 w-3.5 text-muted-foreground/70" />}
-                {item.active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-3 bottom-0 h-0.5 bg-primary"
-                  />
-                )}
-              </button>
-            ))}
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNav(item.id)}
+                  aria-current={item.active ? "page" : undefined}
+                  className={`relative flex h-full items-center gap-1.5 px-3.5 text-[15px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+                    item.active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {item.showDesktopIcon && (
+                    <Icon
+                      className={`h-3.5 w-3.5 shrink-0 ${item.active ? "text-primary-text" : "text-muted-foreground"}`}
+                    />
+                  )}
+                  <span>{item.label}</span>
+                  {item.badge !== undefined && (
+                    <span className="rounded-md bg-secondary px-1.5 py-0.5 font-mono tabular-nums text-[11px] font-medium text-foreground">
+                      {item.badge}
+                    </span>
+                  )}
+                  {item.locked && <Lock className="h-3.5 w-3.5 text-muted-foreground/70" />}
+                  {item.active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-3 bottom-0 h-0.5 bg-primary"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
@@ -217,12 +213,12 @@ export function Navbar({ onOpenCommandSearch }: NavbarProps) {
               type="button"
               onClick={() => handleNav(item.id)}
               aria-current={item.active ? "page" : undefined}
-              className={`pressable relative flex flex-1 min-h-[52px] flex-col items-center justify-center gap-1 px-2 py-2 text-xs font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+              className={`pressable relative flex flex-1 min-h-[52px] flex-col items-center justify-center gap-1 px-1.5 py-2 text-[11px] font-medium whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
                 item.active ? "text-foreground" : "text-muted-foreground"
               }`}
             >
               {item.active && (
-                <span aria-hidden="true" className="absolute inset-x-5 top-0 h-0.5 bg-primary" />
+                <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 bg-primary" />
               )}
               <span className="relative flex items-center justify-center">
                 <Icon className="h-4 w-4" />

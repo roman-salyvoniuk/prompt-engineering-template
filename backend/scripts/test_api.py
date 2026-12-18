@@ -21,6 +21,7 @@ from app.dependencies import (
 )
 from app.main import app
 from app.services.auth_service import AuthService
+from scripts.ai_test_helpers import run_ai_smoke_tests
 
 
 @contextmanager
@@ -100,11 +101,12 @@ def _test_auth(client: TestClient, run_id: str) -> tuple[dict[str, str], str]:
     return headers1, token1
 
 
-def _test_catalog(client: TestClient) -> tuple[str, str]:
+def _test_catalog(client: TestClient) -> tuple[str, str, str, str]:
     games_res = client.get("/api/games")
     assert games_res.status_code == 200, games_res.text
     games = games_res.json()
     assert len(games) >= 5
+    assert "hero_image" in games[0], "GameResponse must include hero_image"
     print(f"PASS: TC-CAT-01 (Loaded {len(games)} catalog games)")
 
     search_res = client.get("/api/games?search=Witcher")
@@ -139,12 +141,12 @@ def _test_catalog(client: TestClient) -> tuple[str, str]:
     assert rnd_res.status_code == 200 and "RPG" in rnd_res.json()["genres"]
     assert client.get("/api/games/random?genre=NoSuchGenre999").status_code == 404
     print("PASS: TC-CAT-07 (Paginated sorting, developer search, and random game passed)")
-    return games[0]["id"], games[1]["id"]
+    return games[0]["id"], games[1]["id"], games[2]["id"], games[3]["id"]
 
 
 def _test_library_and_stats(
     client: TestClient, run_id: str, headers1: dict[str, str], game1_id: str, game2_id: str
-) -> None:
+) -> dict[str, str]:
     detail_res = client.get(f"/api/games/{game1_id}")
     assert detail_res.status_code == 200 and detail_res.json()["id"] == game1_id
     print("PASS: TC-DET-01 (Single game details fetched)")
@@ -239,7 +241,7 @@ def _test_library_and_stats(
                 "game_id": game1_id,
                 "status": "completed",
                 "rating": 10,
-                "notes": "Imported",
+                "notes": "UserTwoSecretNote",
                 "is_favorite": True,
             },
             {"game_id": "non-existent-id", "status": "playing"},
@@ -268,6 +270,7 @@ def _test_library_and_stats(
     assert len(client.get("/api/library", headers=headers1).json()) == 1
     assert client.get(f"/api/games/{game1_id}").status_code == 200
     print("PASS: TC-LIB-06 (Game removed from library, global catalog preserved)")
+    return headers2
 
 
 def run_tests() -> None:
@@ -279,8 +282,18 @@ def run_tests() -> None:
         print("PASS: Health Check")
 
         headers1, _ = _test_auth(client, run_id)
-        game1_id, game2_id = _test_catalog(client)
-        _test_library_and_stats(client, run_id, headers1, game1_id, game2_id)
+        game1_id, game2_id, game3_id, game4_id = _test_catalog(client)
+        headers2 = _test_library_and_stats(client, run_id, headers1, game1_id, game2_id)
+        client.post("/api/library", json={"game_id": game1_id}, headers=headers1)
+        run_ai_smoke_tests(
+            client,
+            headers1=headers1,
+            headers2=headers2,
+            game1_id=game1_id,
+            game2_id=game2_id,
+            game3_id=game3_id,
+            game4_id=game4_id,
+        )
 
     print("\nALL BACKEND TEST CASES PASSED SUCCESSFULLY!")
 

@@ -1,5 +1,14 @@
-import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import {
+  resetCatalogFilters,
+  setCatalogGenre,
+  setCatalogPage,
+  setCatalogPlatform,
+  setCatalogSearch,
+  setCatalogSortBy,
+} from "@/store/slices/appSlice";
+import type { AppDispatch, RootState } from "@/store/store";
 import type { CatalogSortBy, GameFilterParams } from "@/types";
 
 export const AVAILABLE_GENRES = [
@@ -34,32 +43,35 @@ export const AVAILABLE_PLATFORMS = [
 export const CATALOG_PAGE_SIZE = 24;
 
 export function useCatalogFilters() {
-  const [search, setSearchState] = useState("");
-  const [genre, setGenreState] = useState<string>("All");
-  const [platform, setPlatformState] = useState<string>("All");
-  const [sortBy, setSortByState] = useState<CatalogSortBy>("release_year_desc");
-  const [page, setPage] = useState<number>(1);
+  const dispatch = useDispatch<AppDispatch>();
+  const { search, genre, platform, sortBy, page } = useSelector(
+    (state: RootState) => state.app.catalogFilters
+  );
 
   const debouncedSearch = useDebouncedValue(search, 250);
 
   const setSearch = (value: string) => {
-    setSearchState(value);
-    setPage(1);
+    dispatch(setCatalogSearch(value));
   };
 
   const setGenre = (value: string) => {
-    setGenreState(value);
-    setPage(1);
+    dispatch(setCatalogGenre(value));
   };
 
   const setPlatform = (value: string) => {
-    setPlatformState(value);
-    setPage(1);
+    dispatch(setCatalogPlatform(value));
   };
 
   const setSortBy = (value: CatalogSortBy) => {
-    setSortByState(value);
-    setPage(1);
+    dispatch(setCatalogSortBy(value));
+  };
+
+  const setPage = (nextPage: number) => {
+    dispatch(setCatalogPage(nextPage));
+  };
+
+  const clearFilters = () => {
+    dispatch(resetCatalogFilters());
   };
 
   const queryParams: GameFilterParams = {
@@ -69,14 +81,6 @@ export function useCatalogFilters() {
     sort_by: sortBy,
     page,
     page_size: CATALOG_PAGE_SIZE,
-  };
-
-  const clearFilters = () => {
-    setSearchState("");
-    setGenreState("All");
-    setPlatformState("All");
-    setSortByState("release_year_desc");
-    setPage(1);
   };
 
   const hasActiveFilters =

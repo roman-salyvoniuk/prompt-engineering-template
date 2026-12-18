@@ -13,6 +13,7 @@ frontend/dist/
 # Antigravity Agent Logs & Scratch
 .agents/logs/
 *.audit.log
+backend/benchmarks/latest_report.json
 
 # Env
 .env

@@ -1,4 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { aiApi } from "@/store/api/aiApi";
 import { authApi } from "@/store/api/authApi";
 import { gamesApi } from "@/store/api/gamesApi";
 import { libraryApi } from "@/store/api/libraryApi";
@@ -9,12 +10,18 @@ export const store = configureStore({
   reducer: {
     app: appReducer,
     auth: authReducer,
+    [aiApi.reducerPath]: aiApi.reducer,
     [authApi.reducerPath]: authApi.reducer,
     [gamesApi.reducerPath]: gamesApi.reducer,
     [libraryApi.reducerPath]: libraryApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(authApi.middleware, gamesApi.middleware, libraryApi.middleware),
+    getDefaultMiddleware().concat(
+      aiApi.middleware,
+      authApi.middleware,
+      gamesApi.middleware,
+      libraryApi.middleware
+    ),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

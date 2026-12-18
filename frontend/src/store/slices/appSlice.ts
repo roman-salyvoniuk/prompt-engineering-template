@@ -1,11 +1,35 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { LibraryEntry, PlayStatus } from "@/types";
+import type { AppView, CatalogSortBy, LibraryEntry, PlayStatus } from "@/types";
 
-export type AppView = "catalog" | "details" | "library" | "profile";
+export type { AppView };
 export type LibraryFilter = "all" | "favorites" | PlayStatus;
 export type ViewMode = "grid" | "list";
 
+export interface CatalogFiltersState {
+  search: string;
+  genre: string;
+  platform: string;
+  sortBy: CatalogSortBy;
+  page: number;
+}
+
+export interface CatalogFilterPatch {
+  search?: string | null;
+  genre?: string | null;
+  platform?: string | null;
+  sortBy?: CatalogSortBy | null;
+  page?: number;
+}
+
 const VIEW_MODE_KEY = "gamelibrary_view_mode";
+
+const DEFAULT_CATALOG_FILTERS: CatalogFiltersState = {
+  search: "",
+  genre: "All",
+  platform: "All",
+  sortBy: "release_year_desc",
+  page: 1,
+};
 
 function loadInitialViewMode(): ViewMode {
   try {
@@ -22,6 +46,8 @@ interface AppState {
   viewMode: ViewMode;
   isStatusDialogOpen: boolean;
   statusDialogEntry: LibraryEntry | null;
+  catalogFilters: CatalogFiltersState;
+  aiLabPrefillPrompt: string | null;
 }
 
 const initialState: AppState = {
@@ -31,6 +57,8 @@ const initialState: AppState = {
   viewMode: loadInitialViewMode(),
   isStatusDialogOpen: false,
   statusDialogEntry: null,
+  catalogFilters: { ...DEFAULT_CATALOG_FILTERS },
+  aiLabPrefillPrompt: null,
 };
 
 export const appSlice = createSlice({
@@ -66,6 +94,66 @@ export const appSlice = createSlice({
       state.isStatusDialogOpen = false;
       state.statusDialogEntry = null;
     },
+    setCatalogSearch(state, action: PayloadAction<string>) {
+      state.catalogFilters.search = action.payload;
+      state.catalogFilters.page = 1;
+    },
+    setCatalogGenre(state, action: PayloadAction<string>) {
+      state.catalogFilters.genre = action.payload;
+      state.catalogFilters.page = 1;
+    },
+    setCatalogPlatform(state, action: PayloadAction<string>) {
+      state.catalogFilters.platform = action.payload;
+      state.catalogFilters.page = 1;
+    },
+    setCatalogSortBy(state, action: PayloadAction<CatalogSortBy>) {
+      state.catalogFilters.sortBy = action.payload;
+      state.catalogFilters.page = 1;
+    },
+    setCatalogPage(state, action: PayloadAction<number>) {
+      state.catalogFilters.page = Math.max(1, action.payload);
+    },
+    applyCatalogFilters(state, action: PayloadAction<CatalogFilterPatch>) {
+      const { search, genre, platform, sortBy, page } = action.payload;
+      let shouldResetPage = false;
+
+      if (search !== undefined) {
+        state.catalogFilters.search = search ? search.trim() : "";
+        shouldResetPage = true;
+      }
+      if (genre !== undefined) {
+        state.catalogFilters.genre = genre || "All";
+        shouldResetPage = true;
+      }
+      if (platform !== undefined) {
+        state.catalogFilters.platform = platform || "All";
+        shouldResetPage = true;
+      }
+      if (sortBy !== undefined) {
+        state.catalogFilters.sortBy = sortBy ?? "release_year_desc";
+        shouldResetPage = true;
+      }
+
+      if (page !== undefined) {
+        state.catalogFilters.page = Math.max(1, page);
+      } else if (shouldResetPage) {
+        state.catalogFilters.page = 1;
+      }
+    },
+    resetCatalogFilters(state) {
+      state.catalogFilters = { ...DEFAULT_CATALOG_FILTERS };
+    },
+    setAiLabPrefillPrompt(state, action: PayloadAction<string | null>) {
+      state.aiLabPrefillPrompt = action.payload;
+    },
+    openAiLabWithPrompt(state, action: PayloadAction<string>) {
+      state.aiLabPrefillPrompt = action.payload;
+      state.currentView = "ai_lab";
+      state.selectedGameId = null;
+    },
+    clearAiLabPrefillPrompt(state) {
+      state.aiLabPrefillPrompt = null;
+    },
   },
 });
 
@@ -76,6 +164,16 @@ export const {
   setViewMode,
   openStatusDialog,
   closeStatusDialog,
+  setCatalogSearch,
+  setCatalogGenre,
+  setCatalogPlatform,
+  setCatalogSortBy,
+  setCatalogPage,
+  applyCatalogFilters,
+  resetCatalogFilters,
+  setAiLabPrefillPrompt,
+  openAiLabWithPrompt,
+  clearAiLabPrefillPrompt,
 } = appSlice.actions;
 
 export default appSlice.reducer;

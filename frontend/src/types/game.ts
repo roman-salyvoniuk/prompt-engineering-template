@@ -5,6 +5,7 @@ export interface Game {
   title: string;
   description: string;
   cover_image: string;
+  hero_image?: string;
   genres: string[];
   platforms: string[];
   release_year: number;
